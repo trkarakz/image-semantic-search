@@ -11,7 +11,7 @@ spring:
         model: text-embedding-3-small
 
   liquibase:
-    change-log: classpath:db/changelog/db.changelog-master.yaml
+    change-log: classpath:dbchangelog/db-changelog-master.yaml
 
 springdoc:
   api-docs:

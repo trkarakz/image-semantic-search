@@ -1,4 +1,4 @@
 databaseChangeLog:
   - include:
-      file: "create_documents_table.yaml"
+      file: "create-documents-table.yaml"
       relativeToChangelogFile: true

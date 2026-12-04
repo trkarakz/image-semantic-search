@@ -2,6 +2,7 @@ package com.imagesearch.controller;
 
 import com.imagesearch.vector.DocumentResult;
 import com.imagesearch.vector.VectorStore;
+import com.imagesearch.service.AnswerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,9 +17,11 @@ import java.util.List;
 public class DocumentController {
 
     private final VectorStore vectorStore;
+    private final AnswerService answerService;
 
-    public DocumentController(VectorStore vectorStore) {
+    public DocumentController(VectorStore vectorStore, AnswerService answerService) {
         this.vectorStore = vectorStore;
+        this.answerService = answerService;
     }
 
     @PostMapping("/index")
@@ -29,7 +32,13 @@ public class DocumentController {
     }
 
     @PostMapping("/search")
-    public ResponseEntity<List<DocumentResult>> searchDocuments(@RequestBody SearchDocumentRequest request) {
-        return ResponseEntity.ok(vectorStore.similaritySearch(request.query(), request.limit()));
+    public ResponseEntity<?> searchDocuments(@RequestBody SearchDocumentRequest request) {
+        List<DocumentResult> results = vectorStore.similaritySearch(request.query(), request.limit());
+        if (!request.generateAnswer()) {
+            return ResponseEntity.ok(results);
+        }
+
+        String answer = answerService.generateAnswer(request.query(), results);
+        return ResponseEntity.ok(new SearchAnswerResponse(answer, results));
     }
 }
