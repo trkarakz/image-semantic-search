@@ -2,6 +2,7 @@ package com.imagesearch.service;
 
 import com.imagesearch.vector.DocumentResult;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,8 +13,8 @@ public class AnswerService {
 
     private final ChatClient chatClient;
 
-    public AnswerService(ChatClient.Builder chatClientBuilder) {
-        this.chatClient = chatClientBuilder.build();
+    public AnswerService(ChatModel chatModel) {
+        this.chatClient = ChatClient.create(chatModel);
     }
 
     public String generateAnswer(String question, List<DocumentResult> sources) {
@@ -21,7 +22,7 @@ public class AnswerService {
             return "I couldn't find relevant information in the indexed documents.";
         }
 
-        String context = sources.stream()
+        var context = sources.stream()
                 .map(DocumentResult::content)
                 .collect(Collectors.joining("\n\n---\n\n"));
 
